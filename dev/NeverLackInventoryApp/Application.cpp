@@ -166,10 +166,16 @@ void Application::updateStock()
     if (!readInt("Enter New Quantity: ", quantity))
         return;
 
+    if (quantity < 0)
+    {
+        std::cout << "Quantity cannot be negative.\n";
+        return;
+    }
+
     if (inventory.updateQuantity(id, quantity))
         std::cout << "Stock updated successfully!\n";
     else
-        std::cout << "Product not found or invalid quantity.\n";
+        std::cout << "Product not found.\n";
 }
 
 void Application::run()
