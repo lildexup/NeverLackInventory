@@ -2,6 +2,7 @@
 #pragma once
 #include "Item.h"
 #include <vector>
+#include <string>
 
 class Inventory
 {
@@ -13,4 +14,6 @@ public:
     void displayItems() const;
     bool searchItem(int itemId) const;
     bool updateQuantity(int itemId, int newQuantity);
+    bool saveToCsv(const std::string& filename) const;
+    bool loadFromCsv(const std::string& filename);
 };

@@ -1,4 +1,4 @@
-
+#include <filesystem>
 #include "Application.h"
 #include <iostream>
 #include <string>
@@ -180,6 +180,15 @@ void Application::updateStock()
 
 void Application::run()
 {
+    const std::string inventoryFile = "inventory.csv";
+    std::error_code fileError;
+    const bool hasSavedInventory = std::filesystem::exists(inventoryFile, fileError);
+
+    if (fileError || (hasSavedInventory && !inventory.loadFromCsv(inventoryFile)))
+    {
+        std::cout << "Could not load inventory.csv. Check the file before restarting.\n";
+        return;
+    }
     int choice;
 
     while (true)
@@ -208,7 +217,13 @@ void Application::run()
             break;
 
         case 5:
-            std::cout << "Thank you for using NeverLack!\n";
+            if (!inventory.saveToCsv(inventoryFile))
+            {
+                std::cout << "Could not save inventory.csv. Choose Exit again to retry.\n";
+                break;
+            }
+
+            std::cout << "Inventory saved. Thank you for using NeverLack!\n";
             return;
 
         default:
