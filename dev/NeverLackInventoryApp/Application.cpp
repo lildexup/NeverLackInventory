@@ -1,8 +1,8 @@
 
 #include "Application.h"
 #include <iostream>
-#include <sstream>
 #include <string>
+#include <stdexcept>
 #include <cmath>
 
 namespace
@@ -18,13 +18,27 @@ namespace
             if (!std::getline(std::cin, line))
                 return false;
 
-            std::istringstream input(line);
-            char extra;
+            try
+            {
+                std::size_t consumed = 0;
+                const int number = std::stoi(line, &consumed);
 
-            if ((input >> value) && !(input >> extra))
-                return true;
+                if (line.find_first_not_of(" \t\n\r\f\v", consumed) == std::string::npos)
+                {
+                    value = number;
+                    return true;
+                }
 
-            std::cout << "Please enter a valid whole number.\n";
+                std::cout << "Please enter a valid whole number.\n";
+            }
+            catch (const std::invalid_argument&)
+            {
+                std::cout << "Please enter a valid whole number.\n";
+            }
+            catch (const std::out_of_range&)
+            {
+                std::cout << "That number is too large or too small.\n";
+            }
         }
     }
 
@@ -39,14 +53,29 @@ namespace
             if (!std::getline(std::cin, line))
                 return false;
 
-            std::istringstream input(line);
-            char extra;
+            try
+            {
+                std::size_t consumed = 0;
+                const double price = std::stod(line, &consumed);
 
-            if ((input >> value) && !(input >> extra)
-                && std::isfinite(value))
-                return true;
+                if (std::isfinite(price)
+                    && line.find_first_of("xX") >= consumed
+                    && line.find_first_not_of(" \t\n\r\f\v", consumed) == std::string::npos)
+                {
+                    value = price;
+                    return true;
+                }
 
-            std::cout << "Please enter a valid price.\n";
+                std::cout << "Please enter a valid price.\n";
+            }
+            catch (const std::invalid_argument&)
+            {
+                std::cout << "Please enter a valid price.\n";
+            }
+            catch (const std::out_of_range&)
+            {
+                std::cout << "That price is outside the supported range.\n";
+            }
         }
     }
 }
