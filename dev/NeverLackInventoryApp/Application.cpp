@@ -160,22 +160,33 @@ void Application::updateStock()
     int id;
     int quantity;
 
-    if (!readInt("Enter Product ID: ", id))
+    if (!readInt("Enter Product ID (0 to go back): ", id) || id == 0)
         return;
 
-    if (!readInt("Enter New Quantity: ", quantity))
-        return;
-
-    if (quantity < 0)
+    const Item* item = inventory.findItem(id);
+    if (item == nullptr)
     {
-        std::cout << "Quantity cannot be negative.\n";
+        std::cout << "Product ID " << id << " not found. Choose View Inventory to see available IDs.\n";
         return;
     }
 
+    const int previousQuantity = item->getQuantity();
+    std::cout << item->getName() << " (ID " << id << "), current stock: " << previousQuantity << ".\n";
+    const std::string prompt = "Enter new total quantity for product " + std::to_string(id) + ": ";
+    do
+    {
+        if (!readInt(prompt, quantity))
+            return;
+
+        if (quantity < 0)
+            std::cout << "Enter a quantity of zero or more.\n";
+    } while (quantity < 0);
+
     if (inventory.updateQuantity(id, quantity))
-        std::cout << "Stock updated successfully!\n";
-    else
-        std::cout << "Product not found.\n";
+    {
+        std::cout << "Product " << id << " quantity updated from " << previousQuantity
+            << " to " << quantity << ". Choose 5 (Exit) to save changes.\n";
+    }
 }
 
 void Application::run()
@@ -184,9 +195,17 @@ void Application::run()
     std::error_code fileError;
     const bool hasSavedInventory = std::filesystem::exists(inventoryFile, fileError);
 
-    if (fileError || (hasSavedInventory && !inventory.loadFromCsv(inventoryFile)))
+    if (fileError)
     {
-        std::cout << "Could not load inventory.csv. Check the file before restarting.\n";
+        std::cout << "Could not check " << inventoryFile << ": " << fileError.message() << '\n';
+        return;
+    }
+
+    std::string loadError;
+    if (hasSavedInventory && !inventory.loadFromCsv(inventoryFile, loadError))
+    {
+        std::cout << "Could not load " << inventoryFile << ". " << loadError << '\n'
+            << "Check the file before restarting.\n";
         return;
     }
     int choice;
@@ -195,7 +214,7 @@ void Application::run()
     {
         showMenu();
 
-        if (!readInt("Choose an option: ", choice))
+        if (!readInt("Choose an option (1-5): ", choice))
             return;
 
         switch (choice)
@@ -219,7 +238,9 @@ void Application::run()
         case 5:
             if (!inventory.saveToCsv(inventoryFile))
             {
-                std::cout << "Could not save inventory.csv. Choose Exit again to retry.\n";
+                std::cout << "Could not save " << inventoryFile
+                    << ". Changes are still in memory. Check that the folder is writable"
+                    << " and the file is closed, then choose 5 (Exit) to retry.\n";
                 break;
             }
 
@@ -227,7 +248,7 @@ void Application::run()
             return;
 
         default:
-            std::cout << "Invalid option. Try again.\n";
+            std::cout << "Invalid option. Choose a number from 1 to 5.\n";
             break;
         }
     }

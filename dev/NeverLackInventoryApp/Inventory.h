@@ -12,8 +12,9 @@ private:
 public:
     bool addItem(const Item& newItem);
     void displayItems() const;
+    const Item* findItem(int itemId) const;
     bool searchItem(int itemId) const;
     bool updateQuantity(int itemId, int newQuantity);
     bool saveToCsv(const std::string& filename) const;
-    bool loadFromCsv(const std::string& filename);
+    bool loadFromCsv(const std::string& filename, std::string& errorMessage);
 };

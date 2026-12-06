@@ -36,18 +36,25 @@ void Inventory::displayItems() const
     }
 }
 
-bool Inventory::searchItem(int itemId) const
+const Item* Inventory::findItem(int itemId) const
 {
     for (const Item& item : items)
     {
         if (item.getId() == itemId)
-        {
-            item.display();
-            return true;
-        }
+            return &item;
     }
 
-    return false;
+    return nullptr;
+}
+
+bool Inventory::searchItem(int itemId) const
+{
+    const Item* item = findItem(itemId);
+    if (item == nullptr)
+        return false;
+
+    item->display();
+    return true;
 }
 
 bool Inventory::updateQuantity(int itemId, int newQuantity)
@@ -101,22 +108,41 @@ bool Inventory::saveToCsv(const std::string& filename) const
     std::filesystem::rename(temporaryFile, filename, error);
     return !error;
 }
-bool Inventory::loadFromCsv(const std::string& filename)
+bool Inventory::loadFromCsv(const std::string& filename, std::string& errorMessage)
 {
+    errorMessage.clear();
     std::ifstream input(filename);
-    std::string line;
-
-    if (!std::getline(input, line) || line != "id,name,quantity,price")
+    if (!input)
+    {
+        errorMessage = "Could not open the file for reading.";
         return false;
+    }
+
+    std::string line;
+    std::getline(input, line);
+    if (!line.empty() && line.back() == '\r')
+        line.pop_back();
+
+    if (line != "id,name,quantity,price")
+    {
+        errorMessage = "Expected the header id,name,quantity,price on line 1.";
+        return false;
+    }
 
     Inventory loaded;
+    std::size_t lineNumber = 1;
 
     while (std::getline(input, line))
     {
+        ++lineNumber;
+        const std::string location = " on line " + std::to_string(lineNumber) + ".";
         std::istringstream row(line);
         int id = 0;
         if (!(row >> id) || row.get() != ',' || row.get() != '"')
+        {
+            errorMessage = "Expected a product ID and quoted name" + location;
             return false;
+        }
 
         std::string name;
         char character;
@@ -140,20 +166,32 @@ bool Inventory::loadFromCsv(const std::string& filename)
         double price = 0.0;
         if (!nameClosed || row.get() != ',' || !(row >> quantity)
             || row.get() != ',' || !(row >> price))
+        {
+            errorMessage = "Incomplete or invalid product record" + location;
             return false;
+        }
 
         row >> std::ws;
         if (!row.eof() || id <= 0 || quantity < 0 || price < 0
             || !std::isfinite(price)
             || name.find_first_not_of(" \t") == std::string::npos)
+        {
+            errorMessage = "Invalid product values" + location;
             return false;
+        }
 
         if (!loaded.addItem(Item(id, name, quantity, price)))
+        {
+            errorMessage = "Duplicate product ID " + std::to_string(id) + location;
             return false;
+        }
     }
 
     if (input.bad())
+    {
+        errorMessage = "Stopped reading after line " + std::to_string(lineNumber) + ".";
         return false;
+    }
 
     items.swap(loaded.items);
     return true;
