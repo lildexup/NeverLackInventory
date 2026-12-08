@@ -6,7 +6,7 @@ class Application
 {
 private:
     Inventory inventory;
-
+    bool hasUnsavedChanges = false;
     void showMenu() const;
     void addProduct();
     void viewProducts() const;

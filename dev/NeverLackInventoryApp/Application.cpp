@@ -133,7 +133,10 @@ void Application::addProduct()
     Item newItem(id, name, quantity, price);
 
     if (inventory.addItem(newItem))
+    {
+        hasUnsavedChanges = true;
         std::cout << "Product added successfully!\n";
+    }
     else
         std::cout << "That Product ID already exists.\n";
 }
@@ -196,6 +199,8 @@ void Application::updateStock()
 
     if (inventory.updateQuantity(id, quantity))
     {
+        if (quantity != previousQuantity)
+            hasUnsavedChanges = true;
         std::cout << "Product " << id << " quantity updated from " << previousQuantity
             << " to " << quantity << ". Choose 5 (Exit) to save changes.\n";
     }
@@ -227,8 +232,14 @@ void Application::run()
         showMenu();
 
         if (!readInt("Choose an option (1-5): ", choice))
-            return;
+        {
+            if (hasUnsavedChanges)
+            {
+                std::cout << "\nWarning: Console input ended. Inventory changes were not saved.\n";
+            }
 
+            return;
+        }
         switch (choice)
         {
         case 1:
