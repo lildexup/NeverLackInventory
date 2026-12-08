@@ -127,3 +127,7 @@ I plan to test more edge cases in the inventory workflow and work toward saving 
 **Next steps.** I plan to test the prototype with a larger inventory and improve how errors are presented when a saved file cannot be read.
 
 [Milestone 2 prototype notes](docs/DClark_Milestone2.md)
+
+[Milestone 2 planning worksheet](docs/DClark-Milestone2-Planning.md)
+
+[Changelog and test evidence](CHANGELOG.md)
