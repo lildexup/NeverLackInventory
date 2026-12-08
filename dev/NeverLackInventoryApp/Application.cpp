@@ -150,7 +150,11 @@ void Application::searchProduct() const
 
     if (!readInt("Enter Product ID to search: ", id))
         return;
-
+    if (id<= 0)
+    {
+        std::cout << "Product ID must be positive.\n";
+        return;
+    }
     if (!inventory.searchItem(id))
         std::cout << "Product not found.\n";
 }
@@ -162,6 +166,11 @@ void Application::updateStock()
 
     if (!readInt("Enter Product ID: ", id))
         return;
+    if (id <= 0)
+    {
+        std::cout << "Product ID must be positive.\n";
+        return;
+    }
 
     if (!readInt("Enter New Quantity: ", quantity))
         return;
