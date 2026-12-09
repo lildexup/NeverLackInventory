@@ -160,8 +160,14 @@ void Application::searchProduct() const
         return;
     }
 
-    if (!inventory.searchItem(id))
+    const Item* item = inventory.findItem(id);
+    if (item == nullptr)
+    {
         std::cout << "Product not found.\n";
+        return;
+    }
+
+    item->display();
 }
 
 void Application::updateStock()
