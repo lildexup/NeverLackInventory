@@ -9,7 +9,9 @@ This project was developed for COS119 at Full Sail University to practice object
 - Add new warehouse products
 - View all inventory items
 - Search for products by ID
+- Search for products by partial name
 - Update product stock quantities
+- Report products at or below a stock quantity
 - Prevent duplicate product IDs
 - Reject negative stock quantities
 - Handle invalid menu selections
@@ -69,6 +71,10 @@ Choose **5 — Exit** to save inventory to `inventory.csv`. The app loads the fi
 3. Search Product
 4. Update Stock
 5. Exit
+6. Search Products by Name
+7. Low-Stock Report
+
+For **6**, enter any part of the product name. The search ignores letter case. For **7**, enter the maximum quantity to show. Enter `0` to list out-of-stock products.
 
 ## Testing
 The following functionality has been tested:
@@ -138,6 +144,8 @@ I plan to test more edge cases in the inventory workflow and work toward saving 
 [Milestone 2 prototype notes](docs/DClark_Milestone2.md)
 
 [Milestone 2 planning worksheet](docs/DClark-Milestone2-Planning.md)
+
+[Milestone 3 plan, implementation, and test evidence](docs/DClark_Milestone3.md)
 
 [Changelog and test evidence](CHANGELOG.md)
 
