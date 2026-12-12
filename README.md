@@ -145,26 +145,20 @@ I plan to test more edge cases in the inventory workflow and work toward saving 
 
 [Milestone 2 planning worksheet](docs/DClark-Milestone2-Planning.md)
 
-[Milestone 3 plan, implementation, and test evidence](docs/DClark_Milestone3.md)
+[Milestone 3 plan, implementation, and test evidence](docs/Milestone3.md)
 
 [Changelog and test evidence](CHANGELOG.md)
 
 ## Week 3 Project Stand-Up
 
-**Completed.** I added product ID validation to Search Product and Update Stock (#10), added an unsaved-changes warning when console input ends (#11), and refactored Search Product to call `Inventory::findItem()` directly (#12).
+**Overview.** I worked on product search, stock updates, and how NeverLack handles unsaved inventory changes when console input ends.
 
-**Challenge.** The app needed to tell the difference between ending input after a real inventory change and ending input without changes. The `hasUnsavedChanges` flag records successful additions and stock updates that change the quantity.
+**Improvements.** I added positive product ID validation and refactored Search Product to use `Inventory::findItem()`. I tested an existing ID, a missing ID, and a negative ID. I also checked that option 5 still saves.
 
-**What I learned.** `Inventory::findItem()` returns a pointer to the matching product or `nullptr` when there is no match. `Application::searchProduct()` uses that result to decide what to show. I checked Search Product with an existing ID, an unknown positive ID, and a negative ID.
+**Challenges.** I used `hasUnsavedChanges` to track real inventory edits. When input ends after an edit, the app warns the user and leaves the saved CSV intact. With no edits, it exits quietly.
 
-**Next steps.** I plan to review the changes on `dev`, check that the GitHub Project board is current, and prepare the Milestone 3 pull request into `main`.
+**Accomplishments.** Search Product uses the result from `Inventory::findItem()` to display the matching product or report a missing ID. The later name search and low-stock report build on that same separation between inventory data and the console. [Milestone 3 test results](docs/Milestone3.md#test-results)
 
-## Milestone 3 Project Stand-Up
+**Feedback.** I haven’t received replies on my Week 3 post yet. I’d like a second look at whether the search messages clearly explain what went wrong.
 
-**Completed.** Added partial-name search and a low-stock report. Add Product, Search Product by ID, and Update Stock now use the same inventory lookup. [Issues #13–#16](https://github.com/lildexup/NeverLackInventory/issues?q=is%3Aissue+milestone%3A%22Milestone+3%22)
-
-**Challenge.** Stock reports needed to use the latest quantity, including changes made before saving. The test moved Packing Tape from 3 to 12, verified that it dropped off the report at a maximum of 3, then saved and restarted to verify the new count.
-
-**Validation.** The Debug x64 build finished with zero warnings and errors. All 23 console checks passed. [Build and console evidence](docs/DClark_Milestone3.md#screenshots)
-
-**Next steps.** Test recovery after a failed save and verify the release from a clean checkout. [Issue #17](https://github.com/lildexup/NeverLackInventory/issues/17) · [Issue #18](https://github.com/lildexup/NeverLackInventory/issues/18)
+**Next Steps.** Remove the unused `Inventory::searchItem()` method and rerun the search and save/reload checks.

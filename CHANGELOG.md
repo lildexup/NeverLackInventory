@@ -5,7 +5,7 @@
 - Added partial product name search with case-insensitive matching and support for multiple results.
 - Added a low-stock report that includes quantities at or below the entered maximum. A maximum of zero shows out-of-stock items.
 - Reused the same product ID lookup across inventory additions, searches, and stock updates.
-- Rebuilt with Visual Studio MSBuild in Debug x64 and passed all 23 console checks, including save and restart. [Milestone 3 test results and screenshots](docs/DClark_Milestone3.md#test-results)
+- Rebuilt with Visual Studio MSBuild in Debug x64 and passed all 28 console checks, including processed-character validation and save and restart. [Milestone 3 test results and screenshots](docs/Milestone3.md#test-results)
 
 ## Milestone 2 — Improved Usability
 
