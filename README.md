@@ -158,3 +158,13 @@ I plan to test more edge cases in the inventory workflow and work toward saving 
 **What I learned.** `Inventory::findItem()` returns a pointer to the matching product or `nullptr` when there is no match. `Application::searchProduct()` uses that result to decide what to show. I checked Search Product with an existing ID, an unknown positive ID, and a negative ID.
 
 **Next steps.** I plan to review the changes on `dev`, check that the GitHub Project board is current, and prepare the Milestone 3 pull request into `main`.
+
+## Milestone 3 Project Stand-Up
+
+**Completed.** Added partial-name search and a low-stock report. Add Product, Search Product by ID, and Update Stock now use the same inventory lookup. [Issues #13–#16](https://github.com/lildexup/NeverLackInventory/issues?q=is%3Aissue+milestone%3A%22Milestone+3%22)
+
+**Challenge.** Stock reports needed to use the latest quantity, including changes made before saving. The test moved Packing Tape from 3 to 12, verified that it dropped off the report at a maximum of 3, then saved and restarted to verify the new count.
+
+**Validation.** The Debug x64 build finished with zero warnings and errors. All 23 console checks passed. [Build and console evidence](docs/DClark_Milestone3.md#screenshots)
+
+**Next steps.** Test recovery after a failed save and verify the release from a clean checkout. [Issue #17](https://github.com/lildexup/NeverLackInventory/issues/17) · [Issue #18](https://github.com/lildexup/NeverLackInventory/issues/18)
