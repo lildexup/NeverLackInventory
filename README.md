@@ -9,11 +9,15 @@ This project was developed for COS119 at Full Sail University to practice object
 - Add new warehouse products
 - View all inventory items
 - Search for products by ID
+- Search for products by partial name
 - Update product stock quantities
+- Report products at or below a stock quantity
 - Prevent duplicate product IDs
 - Reject negative stock quantities
 - Handle invalid menu selections
 - Display an interactive console menu
+- Save and reload inventory between sessions using `inventory.csv`
+- Warn when console input ends with unsaved inventory changes
 
 ## C++ Classes
 
@@ -59,12 +63,18 @@ Responsibilities:
 5. Run the program using Ctrl + F5.
 6. Select an option from the console menu.
 
+Choose **5 — Exit** to save inventory to `inventory.csv`. The app loads the file on startup when it exists. If console input ends before you save, the app preserves the last saved inventory and warns you if there are unsaved changes.
+
 ## Application Menu
 1. Add Product
 2. View Inventory
 3. Search Product
 4. Update Stock
 5. Exit
+6. Search Products by Name
+7. Low-Stock Report
+
+For **6**, enter any part of the product name. The search ignores letter case. For **7**, enter the maximum quantity to show. Enter `0` to list out-of-stock products.
 
 ## Testing
 The following functionality has been tested:
@@ -78,6 +88,13 @@ The following functionality has been tested:
 - Handling invalid menu options
 - Exiting successfully without runtime errors
 
+### Week 3 Checks
+
+- **Search Product.** An existing ID displays the product details. An unknown positive ID such as `9999` displays “Product not found.” A negative ID such as `-1` displays “Product ID must be positive.”
+- **Update Stock.** A negative product ID displays the validation message. Entering `0` returns to the menu without a stock change.
+- **End of input.** At the Windows console menu, press Ctrl + Z, then Enter. The app exits quietly when there are no changes. After adding a product or changing its quantity, the app warns that the changes were not saved and preserves the existing CSV.
+- **Save and reload.** Choose **5 — Exit** after an inventory change. Restart the app and search for the product to confirm the change was saved.
+
 ## Version Control
 Development is tracked using Git and GitHub.
 
@@ -87,8 +104,6 @@ Development is tracked using Git and GitHub.
 GitHub Issues and a Project board are used to organize development tasks and document completed features.
 
 ## Future Improvements
-- Save inventory data to files
-- Load inventory data when the application starts
 - Improve user input handling
 - Expand warehouse inventory features
 
@@ -127,3 +142,23 @@ I plan to test more edge cases in the inventory workflow and work toward saving 
 **Next steps.** I plan to test the prototype with a larger inventory and improve how errors are presented when a saved file cannot be read.
 
 [Milestone 2 prototype notes](docs/DClark_Milestone2.md)
+
+[Milestone 2 planning worksheet](docs/DClark-Milestone2-Planning.md)
+
+[Milestone 3 plan, implementation, and test evidence](docs/Milestone3.md)
+
+[Changelog and test evidence](CHANGELOG.md)
+
+## Week 3 Project Stand-Up
+
+**Overview.** I worked on product search, stock updates, and how NeverLack handles unsaved inventory changes when console input ends.
+
+**Improvements.** I added positive product ID validation and refactored Search Product to use `Inventory::findItem()`. I tested an existing ID, a missing ID, and a negative ID. I also checked that option 5 still saves.
+
+**Challenges.** I used `hasUnsavedChanges` to track real inventory edits. When input ends after an edit, the app warns the user and leaves the saved CSV intact. With no edits, it exits quietly.
+
+**Accomplishments.** Search Product uses the result from `Inventory::findItem()` to display the matching product or report a missing ID. The later name search and low-stock report build on that same separation between inventory data and the console. [Milestone 3 test results](docs/Milestone3.md#test-results)
+
+**Feedback.** I haven’t received replies on my Week 3 post yet. I’d like a second look at whether the search messages clearly explain what went wrong.
+
+**Next Steps.** Remove the unused `Inventory::searchItem()` method and rerun the search and save/reload checks.

@@ -7,6 +7,15 @@
 
 namespace
 {
+    void displayProducts(const std::vector<Item>& products)
+    {
+        for (const Item& item : products)
+        {
+            item.display();
+            std::cout << "--------------------\n";
+        }
+    }
+
     bool readInt(const std::string& prompt, int& value)
     {
         std::string line;
@@ -90,6 +99,8 @@ void Application::showMenu() const
     std::cout << "3. Search Product\n";
     std::cout << "4. Update Stock\n";
     std::cout << "5. Exit\n";
+    std::cout << "6. Search Products by Name\n";
+    std::cout << "7. Low-Stock Report\n";
 }
 
 void Application::addProduct()
@@ -133,7 +144,10 @@ void Application::addProduct()
     Item newItem(id, name, quantity, price);
 
     if (inventory.addItem(newItem))
+    {
+        hasUnsavedChanges = true;
         std::cout << "Product added successfully!\n";
+    }
     else
         std::cout << "That Product ID already exists.\n";
 }
@@ -151,8 +165,70 @@ void Application::searchProduct() const
     if (!readInt("Enter Product ID to search: ", id))
         return;
 
-    if (!inventory.searchItem(id))
+    if (id <= 0)
+    {
+        std::cout << "Product ID must be positive.\n";
+        return;
+    }
+
+    const Item* item = inventory.findItem(id);
+    if (item == nullptr)
+    {
         std::cout << "Product not found.\n";
+        return;
+    }
+
+    item->display();
+}
+
+void Application::searchProductsByName() const
+{
+    std::cout << "Enter part of a product name: ";
+    std::string query;
+    if (!std::getline(std::cin, query))
+        return;
+
+    const auto first = query.find_first_not_of(" \t");
+    if (first == std::string::npos)
+    {
+        std::cout << "Enter at least one character to search by name.\n";
+        return;
+    }
+
+    const auto last = query.find_last_not_of(" \t");
+    const auto matches = inventory.findItemsByName(query.substr(first, last - first + 1));
+    if (matches.empty())
+    {
+        std::cout << "No products matched that name.\n";
+        return;
+    }
+
+    std::cout << "\n--- PRODUCT NAME SEARCH ---\nMatches: " << matches.size() << '\n';
+    displayProducts(matches);
+}
+
+void Application::showLowStock() const
+{
+    int maximumQuantity;
+    if (!readInt("Show products at or below this quantity (0 for out of stock): ", maximumQuantity))
+        return;
+
+    if (maximumQuantity < 0)
+    {
+        std::cout << "Enter a quantity of zero or more.\n";
+        return;
+    }
+
+    std::cout << "\n--- LOW-STOCK REPORT ---\n";
+    const auto matches = inventory.findLowStock(maximumQuantity);
+    if (matches.empty())
+    {
+        std::cout << "No products have stock at or below " << maximumQuantity << ".\n";
+        return;
+    }
+
+    std::cout << "Low-stock products: " << matches.size() << '\n';
+    displayProducts(matches);
 }
 
 void Application::updateStock()
@@ -160,22 +236,41 @@ void Application::updateStock()
     int id;
     int quantity;
 
-    if (!readInt("Enter Product ID: ", id))
+    if (!readInt("Enter Product ID (0 to go back): ", id) || id == 0)
         return;
 
-    if (!readInt("Enter New Quantity: ", quantity))
-        return;
-
-    if (quantity < 0)
+    if (id < 0)
     {
-        std::cout << "Quantity cannot be negative.\n";
+        std::cout << "Product ID must be positive.\n";
         return;
     }
 
+    const Item* item = inventory.findItem(id);
+    if (item == nullptr)
+    {
+        std::cout << "Product ID " << id << " not found. Choose View Inventory to see available IDs.\n";
+        return;
+    }
+
+    const int previousQuantity = item->getQuantity();
+    std::cout << item->getName() << " (ID " << id << "), current stock: " << previousQuantity << ".\n";
+    const std::string prompt = "Enter new total quantity for product " + std::to_string(id) + ": ";
+    do
+    {
+        if (!readInt(prompt, quantity))
+            return;
+
+        if (quantity < 0)
+            std::cout << "Enter a quantity of zero or more.\n";
+    } while (quantity < 0);
+
     if (inventory.updateQuantity(id, quantity))
-        std::cout << "Stock updated successfully!\n";
-    else
-        std::cout << "Product not found.\n";
+    {
+        if (quantity != previousQuantity)
+            hasUnsavedChanges = true;
+        std::cout << "Product " << id << " quantity updated from " << previousQuantity
+            << " to " << quantity << ". Choose 5 (Exit) to save changes.\n";
+    }
 }
 
 void Application::run()
@@ -184,9 +279,17 @@ void Application::run()
     std::error_code fileError;
     const bool hasSavedInventory = std::filesystem::exists(inventoryFile, fileError);
 
-    if (fileError || (hasSavedInventory && !inventory.loadFromCsv(inventoryFile)))
+    if (fileError)
     {
-        std::cout << "Could not load inventory.csv. Check the file before restarting.\n";
+        std::cout << "Could not check " << inventoryFile << ": " << fileError.message() << '\n';
+        return;
+    }
+
+    std::string loadError;
+    if (hasSavedInventory && !inventory.loadFromCsv(inventoryFile, loadError))
+    {
+        std::cout << "Could not load " << inventoryFile << ". " << loadError << '\n'
+            << "Check the file before restarting.\n";
         return;
     }
     int choice;
@@ -195,9 +298,15 @@ void Application::run()
     {
         showMenu();
 
-        if (!readInt("Choose an option: ", choice))
-            return;
+        if (!readInt("Choose an option (1-7): ", choice))
+        {
+            if (hasUnsavedChanges)
+            {
+                std::cout << "\nWarning: Console input ended. Inventory changes were not saved.\n";
+            }
 
+            return;
+        }
         switch (choice)
         {
         case 1:
@@ -219,15 +328,25 @@ void Application::run()
         case 5:
             if (!inventory.saveToCsv(inventoryFile))
             {
-                std::cout << "Could not save inventory.csv. Choose Exit again to retry.\n";
+                std::cout << "Could not save " << inventoryFile
+                    << ". Changes are still in memory. Check that the folder is writable"
+                    << " and the file is closed, then choose 5 (Exit) to retry.\n";
                 break;
             }
 
             std::cout << "Inventory saved. Thank you for using NeverLack!\n";
             return;
 
+        case 6:
+            searchProductsByName();
+            break;
+
+        case 7:
+            showLowStock();
+            break;
+
         default:
-            std::cout << "Invalid option. Try again.\n";
+            std::cout << "Invalid option. Choose a number from 1 to 7.\n";
             break;
         }
     }
