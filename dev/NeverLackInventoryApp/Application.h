@@ -12,6 +12,7 @@ private:
     void viewProducts() const;
     void searchProduct() const;
     void searchProductsByName() const;
+    void showLowStock() const;
     void updateStock();
 
 public:

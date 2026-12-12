@@ -100,6 +100,7 @@ void Application::showMenu() const
     std::cout << "4. Update Stock\n";
     std::cout << "5. Exit\n";
     std::cout << "6. Search Products by Name\n";
+    std::cout << "7. Low-Stock Report\n";
 }
 
 void Application::addProduct()
@@ -206,6 +207,30 @@ void Application::searchProductsByName() const
     displayProducts(matches);
 }
 
+void Application::showLowStock() const
+{
+    int maximumQuantity;
+    if (!readInt("Show products at or below this quantity (0 for out of stock): ", maximumQuantity))
+        return;
+
+    if (maximumQuantity < 0)
+    {
+        std::cout << "Enter a quantity of zero or more.\n";
+        return;
+    }
+
+    std::cout << "\n--- LOW-STOCK REPORT ---\n";
+    const auto matches = inventory.findLowStock(maximumQuantity);
+    if (matches.empty())
+    {
+        std::cout << "No products have stock at or below " << maximumQuantity << ".\n";
+        return;
+    }
+
+    std::cout << "Low-stock products: " << matches.size() << '\n';
+    displayProducts(matches);
+}
+
 void Application::updateStock()
 {
     int id;
@@ -273,7 +298,7 @@ void Application::run()
     {
         showMenu();
 
-        if (!readInt("Choose an option (1-6): ", choice))
+        if (!readInt("Choose an option (1-7): ", choice))
         {
             if (hasUnsavedChanges)
             {
@@ -316,8 +341,12 @@ void Application::run()
             searchProductsByName();
             break;
 
+        case 7:
+            showLowStock();
+            break;
+
         default:
-            std::cout << "Invalid option. Choose a number from 1 to 6.\n";
+            std::cout << "Invalid option. Choose a number from 1 to 7.\n";
             break;
         }
     }

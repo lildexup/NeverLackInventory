@@ -76,6 +76,18 @@ std::vector<Item> Inventory::findItemsByName(const std::string& query) const
     return matches;
 }
 
+std::vector<Item> Inventory::findLowStock(int maximumQuantity) const
+{
+    std::vector<Item> matches;
+    for (const Item& item : items)
+    {
+        if (item.getQuantity() <= maximumQuantity)
+            matches.push_back(item);
+    }
+
+    return matches;
+}
+
 bool Inventory::searchItem(int itemId) const
 {
     const Item* item = findItem(itemId);
