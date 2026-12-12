@@ -1,5 +1,6 @@
 
 #include "Inventory.h"
+#include <algorithm>
 #include <iostream>
 #include <filesystem>
 #include <fstream>
@@ -7,15 +8,23 @@
 #include <limits>
 #include <cmath>
 #include <sstream>
+
+namespace
+{
+    template <typename Items>
+    auto findById(Items& items, int id)
+    {
+        return std::find_if(items.begin(), items.end(), [id](const Item& item)
+        {
+            return item.getId() == id;
+        });
+    }
+}
+
 bool Inventory::addItem(const Item& newItem)
 {
-    for (const Item& item : items)
-    {
-        if (item.getId() == newItem.getId())
-        {
-            return false;
-        }
-    }
+    if (findItem(newItem.getId()) != nullptr)
+        return false;
 
     items.push_back(newItem);
     return true;
@@ -38,13 +47,8 @@ void Inventory::displayItems() const
 
 const Item* Inventory::findItem(int itemId) const
 {
-    for (const Item& item : items)
-    {
-        if (item.getId() == itemId)
-            return &item;
-    }
-
-    return nullptr;
+    const auto item = findById(items, itemId);
+    return item == items.end() ? nullptr : &*item;
 }
 
 bool Inventory::searchItem(int itemId) const
@@ -64,17 +68,14 @@ bool Inventory::updateQuantity(int itemId, int newQuantity)
         return false;
     }
 
-    for (Item& item : items)
-    {
-        if (item.getId() == itemId)
-        {
-            item.setQuantity(newQuantity);
-            return true;
-        }
-    }
+    const auto item = findById(items, itemId);
+    if (item == items.end())
+        return false;
 
-    return false;
+    item->setQuantity(newQuantity);
+    return true;
 }
+
 bool Inventory::saveToCsv(const std::string& filename) const
 {
     const std::string temporaryFile = filename + ".tmp";
