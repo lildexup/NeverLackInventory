@@ -7,6 +7,15 @@
 
 namespace
 {
+    void displayProducts(const std::vector<Item>& products)
+    {
+        for (const Item& item : products)
+        {
+            item.display();
+            std::cout << "--------------------\n";
+        }
+    }
+
     bool readInt(const std::string& prompt, int& value)
     {
         std::string line;
@@ -90,6 +99,7 @@ void Application::showMenu() const
     std::cout << "3. Search Product\n";
     std::cout << "4. Update Stock\n";
     std::cout << "5. Exit\n";
+    std::cout << "6. Search Products by Name\n";
 }
 
 void Application::addProduct()
@@ -170,6 +180,32 @@ void Application::searchProduct() const
     item->display();
 }
 
+void Application::searchProductsByName() const
+{
+    std::cout << "Enter part of a product name: ";
+    std::string query;
+    if (!std::getline(std::cin, query))
+        return;
+
+    const auto first = query.find_first_not_of(" \t");
+    if (first == std::string::npos)
+    {
+        std::cout << "Enter at least one character to search by name.\n";
+        return;
+    }
+
+    const auto last = query.find_last_not_of(" \t");
+    const auto matches = inventory.findItemsByName(query.substr(first, last - first + 1));
+    if (matches.empty())
+    {
+        std::cout << "No products matched that name.\n";
+        return;
+    }
+
+    std::cout << "\n--- PRODUCT NAME SEARCH ---\nMatches: " << matches.size() << '\n';
+    displayProducts(matches);
+}
+
 void Application::updateStock()
 {
     int id;
@@ -237,7 +273,7 @@ void Application::run()
     {
         showMenu();
 
-        if (!readInt("Choose an option (1-5): ", choice))
+        if (!readInt("Choose an option (1-6): ", choice))
         {
             if (hasUnsavedChanges)
             {
@@ -276,8 +312,12 @@ void Application::run()
             std::cout << "Inventory saved. Thank you for using NeverLack!\n";
             return;
 
+        case 6:
+            searchProductsByName();
+            break;
+
         default:
-            std::cout << "Invalid option. Choose a number from 1 to 5.\n";
+            std::cout << "Invalid option. Choose a number from 1 to 6.\n";
             break;
         }
     }

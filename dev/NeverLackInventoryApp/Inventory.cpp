@@ -1,6 +1,7 @@
 
 #include "Inventory.h"
 #include <algorithm>
+#include <cctype>
 #include <iostream>
 #include <filesystem>
 #include <fstream>
@@ -18,6 +19,14 @@ namespace
         {
             return item.getId() == id;
         });
+    }
+
+    std::string lowercase(std::string text)
+    {
+        for (char& character : text)
+            character = static_cast<char>(std::tolower(static_cast<unsigned char>(character)));
+
+        return text;
     }
 }
 
@@ -49,6 +58,22 @@ const Item* Inventory::findItem(int itemId) const
 {
     const auto item = findById(items, itemId);
     return item == items.end() ? nullptr : &*item;
+}
+
+std::vector<Item> Inventory::findItemsByName(const std::string& query) const
+{
+    std::vector<Item> matches;
+    if (query.empty())
+        return matches;
+
+    const std::string searchText = lowercase(query);
+    for (const Item& item : items)
+    {
+        if (lowercase(item.getName()).find(searchText) != std::string::npos)
+            matches.push_back(item);
+    }
+
+    return matches;
 }
 
 bool Inventory::searchItem(int itemId) const
