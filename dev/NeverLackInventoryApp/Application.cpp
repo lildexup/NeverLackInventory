@@ -270,10 +270,15 @@ void Application::updateStock()
             std::cout << "Enter a quantity of zero or more.\n";
     } while (quantity < 0);
 
+    if (quantity == previousQuantity)
+    {
+        std::cout << "Product " << id << " quantity unchanged at " << previousQuantity << ".\n";
+        return;
+    }
+
     if (inventory.updateQuantity(id, quantity))
     {
-        if (quantity != previousQuantity)
-            hasUnsavedChanges = true;
+        hasUnsavedChanges = true;
         std::cout << "Product " << id << " quantity updated from " << previousQuantity
             << " to " << quantity << ". Choose 5 (Exit) to save changes.\n";
     }
