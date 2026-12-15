@@ -119,6 +119,12 @@ void Application::addProduct()
         return;
     }
 
+    if (inventory.findItem(id) != nullptr)
+    {
+        std::cout << "Product ID " << id << " already exists. Choose 4 (Update Stock) to change its quantity.\n";
+        return;
+    }
+
     std::cout << "Enter Product Name: ";
     if (!std::getline(std::cin, name))
         return;
