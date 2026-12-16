@@ -46,3 +46,7 @@ An additional two-product check changed Red Tape from 12 to 7 and then left Blue
 [Release rebuild](../images/final-build.png) · [Product search and low stock](../images/final-features.png) · [Validation, saving and restart](../images/final-run.png)
 
 These images render the MSBuild log and selected console output from the tested executable. Inputs were sent to the running program at its prompts. The two panels in each console image show related steps from the same test.
+
+## Final verification screenshots
+
+See the [successful Release build](../images/release-build.jpeg) and the [search and low-stock demonstration](../images/release-run.jpeg) for revision `072b60d`. These screenshots show the MSBuild and console output in a browser. Only documentation and evidence changed after the tested C++ revision.
