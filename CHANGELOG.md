@@ -1,5 +1,12 @@
 # Changelog
 
+## Milestone 4 | Inventory validation and recovery
+
+- Reject a repeated product ID before collecting the name, quantity and price. The warning directs the user to Update Stock.
+- Report an unchanged quantity without rewriting the item or clearing earlier pending edits.
+- Remove the unused search method and keep ID lookup in `Inventory::findItem()`.
+- Verify both x64 configurations with disposable inventory data. [Test results and recovery steps](docs/Milestone4.md)
+
 ## Milestone 3 — Inventory Search and Reporting
 
 - Added partial product name search with case-insensitive matching and support for multiple results.

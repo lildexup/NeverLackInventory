@@ -57,13 +57,15 @@ Responsibilities:
 
 ## How to Run
 1. Clone the NeverLackInventory repository.
-2. Open the Visual Studio solution in the dev/NeverLackInventoryApp folder.
-3. Select the Debug and x64 configuration.
+2. Open `dev/NeverLackInventoryApp/NeverLackInventoryApp.slnx` in Visual Studio with Desktop development with C++, the v145 toolset and the Windows SDK installed.
+3. Choose **x64** and either **Debug** or **Release**. The project uses C++20.
 4. Build the solution using Ctrl + Shift + B.
 5. Run the program using Ctrl + F5.
 6. Select an option from the console menu.
 
 Choose **5 — Exit** to save inventory to `inventory.csv`. The app loads the file on startup when it exists. If console input ends before you save, the app preserves the last saved inventory and warns you if there are unsaved changes.
+
+The application uses the current working folder for `inventory.csv`. Reopen from that folder to see saved records. Use a separate writable folder with a copy of the executable for tests. If a save fails, keep the application open, resolve the file error and choose 5 again.
 
 ## Application Menu
 1. Add Product
@@ -87,6 +89,10 @@ The following functionality has been tested:
 - Rejecting negative stock quantities
 - Handling invalid menu options
 - Exiting successfully without runtime errors
+
+### Week 4 release checks
+
+Both x64 configurations passed 15 checks each. [Milestone 4 changes and test results](docs/Milestone4.md) include a failed-save test and the steps for retrying in the same session.
 
 ### Week 3 Checks
 
@@ -162,3 +168,17 @@ I plan to test more edge cases in the inventory workflow and work toward saving 
 **Feedback.** I haven’t received replies on my Week 3 post yet. I’d like a second look at whether the search messages clearly explain what went wrong.
 
 **Next Steps.** Remove the unused `Inventory::searchItem()` method and rerun the search and save/reload checks.
+
+## Week 4 Project Stand-Up
+
+### NeverLack Inventory Manager — Final Project Stand-Up
+
+⚙️ **Overview** — In Week 1, my goal was to test five situations in NeverLack. This week, both the Debug and Release builds passed 15 checks each, including a failed save and a restart.
+
+🛠️ **Project wrap-up** — I finished three fixes with help from Codex. I removed the unused searchItem() method, moved the duplicate ID warning ahead of the product details, and fixed the message that said stock went from 8 to 8. Now the menu tells you the count stayed the same.
+
+🌵 **Challenges** — What happens if I change the red tape count from 12 to 7, then enter 8 for blue tape when it already has 8? The program still needs to remember the change to red tape. Returning to the menu right away for blue tape keeps that earlier edit marked as unsaved.
+
+📚 **Biggest takeaway** — I was surprised I could trace a stock update through all three classes. Application handles the menu, Inventory finds the product, and Item holds its quantity. Following that path helped me see where to check whether the count changed.
+
+🔮 **Future development** — I want to get better at testing file errors. I’d add a repeatable test that blocks a save, checks the original file, then retries and verifies the new count after a restart.
