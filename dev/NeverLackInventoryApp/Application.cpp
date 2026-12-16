@@ -119,6 +119,12 @@ void Application::addProduct()
         return;
     }
 
+    if (inventory.findItem(id) != nullptr)
+    {
+        std::cout << "Product ID " << id << " already exists. Choose 4 (Update Stock) to change its quantity.\n";
+        return;
+    }
+
     std::cout << "Enter Product Name: ";
     if (!std::getline(std::cin, name))
         return;
@@ -264,10 +270,15 @@ void Application::updateStock()
             std::cout << "Enter a quantity of zero or more.\n";
     } while (quantity < 0);
 
+    if (quantity == previousQuantity)
+    {
+        std::cout << "Product " << id << " quantity unchanged at " << previousQuantity << ".\n";
+        return;
+    }
+
     if (inventory.updateQuantity(id, quantity))
     {
-        if (quantity != previousQuantity)
-            hasUnsavedChanges = true;
+        hasUnsavedChanges = true;
         std::cout << "Product " << id << " quantity updated from " << previousQuantity
             << " to " << quantity << ". Choose 5 (Exit) to save changes.\n";
     }

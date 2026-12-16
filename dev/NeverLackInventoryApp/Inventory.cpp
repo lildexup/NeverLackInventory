@@ -88,16 +88,6 @@ std::vector<Item> Inventory::findLowStock(int maximumQuantity) const
     return matches;
 }
 
-bool Inventory::searchItem(int itemId) const
-{
-    const Item* item = findItem(itemId);
-    if (item == nullptr)
-        return false;
-
-    item->display();
-    return true;
-}
-
 bool Inventory::updateQuantity(int itemId, int newQuantity)
 {
     if (newQuantity < 0)
