@@ -40,3 +40,9 @@ On December 16, 2026, a clean checkout of [the tested C++ revision](https://gith
 | Damaged header and blocked save followed by retry | 2 | Pass | Pass |
 
 An additional two-product check changed Red Tape from 12 to 7 and then left Blue Tape at 8. Saving and reopening preserved both values. The original menu and data format remain compatible with Milestone 3.
+
+## Captured output
+
+[Release rebuild](../images/final-build.png) · [Product search and low stock](../images/final-features.png) · [Validation, saving and restart](../images/final-run.png)
+
+These images render the MSBuild log and selected console output from the tested executable. Inputs were sent to the running program at its prompts. The two panels in each console image show related steps from the same test.
